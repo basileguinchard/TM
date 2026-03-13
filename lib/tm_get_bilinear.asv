@@ -1,0 +1,54 @@
+function this = tm_get_bilinear(ft,fs,eps_u,eps_y,Es,direction)
+
+arguments (Input)
+    ft    (1,1) double
+    fs    (1,1) double
+    eps_u (1,1) double
+    eps_y (1,1) double
+    Es    (1,1) double
+    direction (1,:) char = 'eps-sigma'
+end
+
+arguments (Output)
+    this (1,1) struct
+end
+
+Esh_max = (ftm-fsm)/(epsi_u - epsi_ym);
+Esh_min = (ftd-fsd)/(epsi_ud - epsi_yd);
+
+sigma_s_max = epsi_ym*Es;
+sigma_s_min = fsd + Esh_min * (epsi_ud - epsi_yd);
+
+epsi_s_m_max = sigma_s_max/Es - (taub0_max*srm)/(Es*diam);
+
+lim2_sigma_s_min = fsd + (2*taub1_min*srm)/diam;
+
+
+if sigma_s_min <= fsd
+    % Zone 1
+    epsi_s_m_min = sigma_s_min/Es - (taub0_min*srm)/(Es*diam);
+
+elseif sigma_s_min <= lim2_sigma_s_min
+    % Zone 2
+    epsi_s_m_min = (((sigma_s_min - fsd)^2)*diam)/(4*Esh_min*taub1_min*srm) * ...
+             (1 - (Esh_min*taub0_min)/(Es*taub1_min)) ...
+           + (((sigma_s_min - fsd)/Es)*(taub0_min/taub1_min) + ...
+              (epsi_yd - (taub0_min*srm)/(Es*diam)));
+
+elseif sigma_s_min <= ftd
+    % Zone 3
+    epsi_s_m_min = (sigma_s_min - fsd)/Esh_min + (epsi_yd - (taub1_min*srm)/(Esh_min*diam));
+else
+    % au-delà de fsd
+    epsi_s_m_min = (sigma_s_min - fsd)/Esh_min + (epsi_yd - (taub1_min*srm)/(Esh_min*diam));
+end
+
+%kappa_s_max = epsi_s_m_max / epsi_ym;
+%kappa_s_min = epsi_s_m_min / epsi_ud; 
+
+this.epsi_beta_max = epsi_s_m_max;
+this.epsi_beta_min = epsi_s_m_min;
+
+
+
+end
